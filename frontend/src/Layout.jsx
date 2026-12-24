@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { BookOpen, FileBarChart, LayoutDashboard, LogOut, Users } from 'lucide-react'
 import { useAuth } from './auth'
 
@@ -20,6 +20,7 @@ const linkStyle = ({ isActive }) =>
 
 export default function Layout() {
   const { user, logout } = useAuth()
+  const navigate = useNavigate()
   return (
     <div className="min-h-dvh md:flex">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-board px-4 py-3 text-white md:sticky md:top-0 md:h-dvh md:w-56 md:flex-col md:items-stretch md:py-6">
@@ -47,7 +48,7 @@ export default function Layout() {
             <p className="truncate font-semibold">{user.full_name}</p>
             <p className="hidden text-white/75 capitalize md:block">{user.role}</p>
           </div>
-          <button type="button" onClick={logout} aria-label="Log out" title="Log out" className="rounded p-2 hover:bg-board-light">
+          <button type="button" onClick={() => { navigate('/'); logout() }} aria-label="Log out" title="Log out" className="rounded p-2 hover:bg-board-light">
             <LogOut size={18} />
           </button>
         </div>

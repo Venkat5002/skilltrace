@@ -4,7 +4,7 @@ A student learning and performance analytics platform, built for the DIGIT IT In
 Instructors manage courses, generate questions with AI, run timed tests and see which topics need work. Students
 take the tests and get study recommendations based on their scores.
 
-- **Live app:** _add your Vercel link_
+- **Live app:** https://skilltrace-pi.vercel.app
 - **Demo video:** _add your video link_
 - **Submitted by:** Venigalla Venkata Rupin, 2311CS010689
 
