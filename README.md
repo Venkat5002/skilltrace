@@ -6,7 +6,7 @@ take the tests and get study recommendations based on their scores.
 
 - **Live app:** _add your Vercel link_
 - **Demo video:** _add your video link_
-- **Submitted by:** Venigalla Venkata Rupin, _add roll number_
+- **Submitted by:** Venigalla Venkata Rupin, 2311CS010689
 
 The free server and database sleep when idle, so the first request can take a few seconds.
 
