@@ -6,7 +6,7 @@ take the tests and get study recommendations based on their scores.
 
 - **Live app:** _add your Vercel link_
 - **Demo video:** _add your video link_
-- **Submitted by:** _full name, roll number_
+- **Submitted by:** Venigalla Venkata Rupin, _add roll number_
 
 The free backend sleeps when idle, so the **first request can take about a minute**. After that it is quick.
 
