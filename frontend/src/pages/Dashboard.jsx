@@ -1,0 +1,147 @@
+// The home page. Every number comes from the API, which counts database rows.
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useData } from '../api'
+import { useAuth } from '../auth'
+import { Button, ButtonLink, Empty, Figures, Loaded, Outcome, Section, Table, TopicBars, plural, showDate, showPercent } from '../ui'
+import { StartTest } from './Tests'
+
+export function Recommendations({ items }) {
+  return (
+    <ul className="divide-y divide-line rounded-lg border border-line bg-white">
+      {items.map((r) => (
+        <li key={r.topic_id} className="px-4 py-4 sm:px-5">
+          <p className="font-bold">{r.topic} <span className="font-normal text-muted">{r.course_code}, {r.percent}%</span></p>
+          <p className="mt-1">{r.reason} {r.advice}</p>
+          {r.materials.length > 0 && (
+            <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+              {r.materials.map((m) => (
+                <li key={m.id}>
+                  <Link to={`/courses/${r.course_id}?tab=Materials&topic=${r.topic_id}`} className="font-semibold underline underline-offset-4">
+                    {m.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function StudentDashboard() {
+  const { user } = useAuth()
+  const { data, error } = useData('/dashboard/student')
+  const [starting, setStarting] = useState(null)
+  if (!data) return <Loaded data={null} error={error} />
+  const { summary, to_take: toTake, topics, recommendations, results } = data
+  return (
+    <>
+      <h1 className="mb-6 text-3xl font-bold">Hello, {user.full_name.split(' ')[0]}</h1>
+      <Figures items={[
+        ['Average score', showPercent(summary.average)], ['Tests with results', summary.tests],
+        ['Pass rate', showPercent(summary.pass_rate)], ['Tests to take', toTake.length],
+      ]} />
+      <Section title="Tests to take">
+        {toTake.length === 0 ? <Empty>You have no open tests.</Empty> : (
+          <ul className="divide-y divide-line rounded-lg border border-line bg-white">
+            {toTake.map((t) => (
+              <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
+                <span><span className="block font-semibold">{t.title}</span>
+                  <span className="text-sm text-muted">{t.course_code}, {plural(t.duration_minutes, 'minute')}</span></span>
+                <Button onClick={() => setStarting(t)}>Open test</Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+      <Section title="What to study next" note="Topics where you scored below 50%, weakest first.">
+        {recommendations.length > 0 ? <Recommendations items={recommendations} /> : (
+          <Empty>{topics.length ? 'Every topic is at 50% or above. Well done.' : 'Recommendations appear after your first results.'}</Empty>
+        )}
+      </Section>
+      <Section title="Score by topic" note="Across all your released tests. The dotted line marks 50%.">
+        <TopicBars topics={topics} showCourse />
+      </Section>
+      <Section title="Results">
+        {results.length === 0 ? <Empty>No results have been released yet.</Empty> : (
+          <Table head={['Test', 'Course', 'Score', 'Outcome', 'Submitted']}>
+            {results.map((r) => (
+              <tr key={r.attempt_id}>
+                <td><Link className="font-semibold underline underline-offset-4" to={`/attempts/${r.attempt_id}/result`}>{r.assessment}</Link></td>
+                <td>{r.course_code}</td>
+                <td className="whitespace-nowrap">{r.percent}% ({r.correct} of {r.total})</td>
+                <td><Outcome passed={r.passed} /></td>
+                <td className="whitespace-nowrap">{showDate(r.submitted_at)}</td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Section>
+      {starting && <StartTest test={starting} onClose={() => setStarting(null)} />}
+    </>
+  )
+}
+
+function StaffDashboard() {
+  const { user } = useAuth()
+  const [course, setCourse] = useState('')
+  const { data: courses } = useData('/courses')
+  const { data, error } = useData(`/dashboard/staff${course ? `?course_id=${course}` : ''}`)
+  if (!data) return <Loaded data={null} error={error} />
+  const { summary, people } = data
+  return (
+    <>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-bold">Hello, {user.full_name.split(' ')[0]}</h1>
+        <select className="input w-auto!" aria-label="Filter by course" value={course} onChange={(e) => setCourse(e.target.value)}>
+          <option value="">{people ? 'All courses' : 'All my courses'}</option>
+          {courses?.map((c) => <option key={c.id} value={c.id}>{c.code} {c.title}</option>)}
+        </select>
+      </div>
+      {people && (
+        <p className="mb-4 text-muted">
+          Active accounts: {plural(people.student, 'student')}, {plural(people.instructor, 'instructor')}, {plural(people.admin, 'admin')}.
+        </p>
+      )}
+      <Figures items={[
+        ['Average score', showPercent(summary.average)], ['Pass rate', showPercent(summary.pass_rate)],
+        ['Tests submitted', summary.tests], ['Students', summary.students], ['Courses', summary.courses],
+        ['Questions to review', summary.to_review],
+      ]} />
+      <Section title="Class score by topic" note="The dotted line marks 50%."><TopicBars topics={data.topics} showCourse /></Section>
+      <Section title="Tests">
+        {data.tests.length === 0 ? <Empty>No test has been submitted yet.</Empty> : (
+          <Table head={['Test', 'Course', 'Submitted', 'Average', 'Pass rate', 'Results']}>
+            {data.tests.map((t) => (
+              <tr key={t.id}>
+                <td><Link className="font-semibold underline underline-offset-4" to={`/assessments/${t.id}`}>{t.title}</Link></td>
+                <td>{t.course_code}</td><td>{t.tests}</td><td>{t.average}%</td><td>{t.pass_rate}%</td>
+                <td>{t.results_released ? 'Released' : 'Not released'}</td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Section>
+      <Section title="Students" note="Weak topics are those below 50%.">
+        {data.students.length === 0 ? <Empty>No students are enrolled yet.</Empty> : (
+          <Table head={['Student', 'Course', 'Tests', 'Average', 'Weak topics']}>
+            {data.students.map((s) => (
+              <tr key={`${s.id}-${s.course_code}`}>
+                <td className="font-semibold">{s.name}</td><td>{s.course_code}</td><td>{s.tests}</td>
+                <td className="whitespace-nowrap">{showPercent(s.average)}</td>
+                <td>{s.weak_topics.join(', ') || (s.tests ? 'None' : '')}</td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Section>
+      {!people && summary.courses > 0 && <div className="mt-8"><ButtonLink look="plain" to="/courses">Go to my courses</ButtonLink></div>}
+    </>
+  )
+}
+
+export default function Dashboard() {
+  return useAuth().user.role === 'student' ? <StudentDashboard /> : <StaffDashboard />
+}
