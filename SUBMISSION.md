@@ -6,7 +6,7 @@
 
 | Requirement | Status | Where to see it |
 |---|---|---|
-| User authentication and role-based access | Done | Login page; three demo accounts |
+| User authentication and role-based access | Done | Login page (log in and register); three demo accounts |
 | Admin manages students, instructors and courses | Done | Admin > People, Courses |
 | Course and learning material management | Done | Course > Materials |
 | AI questions by topic, difficulty or material | Done | Instructor > Course > Questions > Generate with AI |
@@ -53,6 +53,7 @@ the services, testing, the changes you made to the code, and how you reviewed it
 - Scanned PDFs contain images, not text, so the AI cannot read them. Only the first 20,000 characters of a material
   are sent to the AI.
 - Uploads are limited to PDF, TXT and MD files of up to 4 MB.
+- Email addresses are not verified when somebody registers.
 - There is no password reset by email. The admin sets a new password.
 - There is no limit on repeated login attempts.
 - Recommendations follow fixed rules based on topic scores. They are not written by AI.

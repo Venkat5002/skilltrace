@@ -21,16 +21,19 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('logged-out', onLoggedOut)
   }, [])
 
-  async function login(email, password) {
-    const result = await api('/auth/login', { method: 'POST', body: { email, password } })
+  // Both replies contain a token and the user, so they are handled the same way.
+  async function enter(path, body) {
+    const result = await api(path, { method: 'POST', body })
     setToken(result.token)
     setUser(result.user)
   }
+  const login = (email, password) => enter('/auth/login', { email, password })
+  const register = (details) => enter('/auth/register', details)
 
   function logout() {
     setToken(null)
     setUser(null)
   }
 
-  return <AuthContext.Provider value={{ user, checking, login, logout }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ user, checking, login, register, logout }}>{children}</AuthContext.Provider>
 }

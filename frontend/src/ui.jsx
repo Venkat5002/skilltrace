@@ -6,6 +6,7 @@ import { X } from 'lucide-react'
 const buttonStyles = {
   primary: 'bg-board text-white hover:bg-board-light',
   plain: 'border border-line bg-white hover:bg-chalk',
+  marker: 'bg-marker text-ink hover:bg-amber-300',
   danger: 'text-red-700 hover:bg-red-50',
 }
 
@@ -162,7 +163,7 @@ export function Figures({ items }) {
       {items.map(([label, value]) => (
         <div key={label}>
           <dt className="text-sm text-muted">{label}</dt>
-          <dd className="text-2xl font-bold">{value}</dd>
+          <dd className="font-display text-2xl font-bold">{value}</dd>
         </div>
       ))}
     </dl>
@@ -204,4 +205,98 @@ export function Table({ head, children }) {
       </table>
     </div>
   )
+}
+
+// Each course keeps one colour everywhere, like the cover of a notebook.
+const COVERS = ['#f4b73b', '#7cc4dd', '#f08a76', '#a99be0', '#7ccba2']
+export const courseColor = (id) => COVERS[id % COVERS.length]
+
+// ------------------------------------------------------------------ the chalkboard
+
+// The dark panel at the top of dashboards and results.
+export function Board({ children }) {
+  return <section className="rounded-xl bg-board p-5 text-white sm:p-7">{children}</section>
+}
+
+export function BoardFigures({ items }) {
+  return (
+    <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4">
+      {items.map(([label, value]) => (
+        <div key={label}>
+          <dt className="text-sm text-white/75">{label}</dt>
+          <dd className="font-display text-2xl font-bold">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+const chalk = (weak) => (weak ? 'bg-coral' : 'bg-mint')
+// Weak topics also get a hollow dot, so the chart does not rely on colour alone.
+const dot = (weak) => `absolute size-4 rounded-full ${weak ? 'border-4 border-coral bg-board' : 'bg-mint'}`
+
+// Every topic is a line drawn from 50%: up for strong topics, down for weak ones.
+export function SkillBoard({ topics, showCourse, decorative }) {
+  const tall = topics.length <= 9 // with more topics the columns would be too narrow
+  return (
+    <div aria-hidden={decorative || undefined}>
+      {tall && (
+        <div className={decorative ? 'relative' : 'relative hidden md:block'}>
+          <div className="absolute inset-x-0 top-7 h-40">
+            <div className="absolute inset-x-0 top-1/2 border-t-2 border-dashed border-marker/80" />
+            <span className="absolute top-1/2 left-0 -translate-y-full text-sm font-semibold text-marker">50%</span>
+          </div>
+          <ul className="flex pl-9">
+            {topics.map((t) => (
+              <li key={t.topic_id} className="min-w-0 flex-1 text-center">
+                <div className="relative mx-auto my-7 h-40 w-4">
+                  <span className={`absolute left-1.5 w-1 ${chalk(t.weak)}`}
+                    style={{ bottom: `${Math.min(t.percent, 50)}%`, height: `${Math.abs(t.percent - 50)}%` }} />
+                  <span className={dot(t.weak)} style={{ left: 0, bottom: `calc(${t.percent}% - 8px)` }} />
+                  {!decorative && (
+                    <strong className="absolute left-1/2 -translate-x-1/2 text-sm"
+                      style={{ bottom: t.weak ? `calc(${t.percent}% - 30px)` : `calc(${t.percent}% + 9px)` }}>
+                      {t.percent}%
+                    </strong>
+                  )}
+                </div>
+                <p className="px-1 text-sm leading-snug font-semibold break-words">{t.topic}</p>
+                {!decorative && (
+                  <p className="text-sm text-white/70">{showCourse ? t.course_code : `${t.correct} of ${t.total}`}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {!decorative && (
+        <ul className={`space-y-3 ${tall ? 'md:hidden' : ''}`}>
+          {topics.map((t) => (
+            <li key={t.topic_id}>
+              <p className="flex justify-between gap-3 text-sm">
+                <span className="font-semibold">{t.topic} {showCourse && <span className="font-normal text-white/70">{t.course_code}</span>}</span>
+                <strong>{t.percent}%</strong>
+              </p>
+              <div className="relative mx-2 mt-1 h-5" aria-hidden="true">
+                <span className="absolute inset-y-0 left-1/2 border-l-2 border-dashed border-marker/80" />
+                <span className={`absolute top-2 h-1 ${chalk(t.weak)}`}
+                  style={{ left: `${Math.min(t.percent, 50)}%`, width: `${Math.abs(t.percent - 50)}%` }} />
+                <span className={dot(t.weak)} style={{ top: 2, left: `calc(${t.percent}% - 8px)` }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+// "Loops and Functions need more work."
+export function weakSummary(topics) {
+  const weak = [...new Set(topics.filter((t) => t.weak).sort((a, b) => a.percent - b.percent).map((t) => t.topic))]
+  if (topics.length === 0) return 'Your topic scores will appear here after your first results.'
+  if (weak.length === 0) return 'Every topic is at 50% or above.'
+  if (weak.length > 3) return `${weak.length} topics need more work.`
+  const names = weak.length === 1 ? weak[0] : `${weak.slice(0, -1).join(', ')} and ${weak.at(-1)}`
+  return `${names} ${weak.length === 1 ? 'needs' : 'need'} more work.`
 }

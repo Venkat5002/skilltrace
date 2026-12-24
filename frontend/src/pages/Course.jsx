@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Download, ExternalLink, FileText, Plus } from 'lucide-react'
 import { api, downloadFile, useData, useDebounced } from '../api'
 import { useAuth } from '../auth'
-import { Button, Confirm, ErrorNote, Field, Form, Loaded, Modal } from '../ui'
+import { Button, Confirm, ErrorNote, Field, Form, Loaded, Modal, courseColor } from '../ui'
 import { CourseForm } from './Courses'
 import Questions from './Questions'
 import Tests from './Tests'
@@ -295,7 +295,7 @@ export default function Course() {
       {course && topics && (
         <>
           <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-            <div className="min-w-0">
+            <div className="min-w-0 border-l-8 pl-4" style={{ borderColor: courseColor(course.id) }}>
               <h1 className="text-3xl font-bold text-balance">{course.title}</h1>
               <p className="mt-1 text-muted">{course.code}, taught by {course.instructor?.full_name ?? 'nobody yet'}</p>
               <p className="mt-3 max-w-prose">{course.description}</p>

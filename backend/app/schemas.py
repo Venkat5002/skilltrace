@@ -29,6 +29,13 @@ class LoginIn(BaseModel):
     password: str
 
 
+class RegisterIn(BaseModel):
+    """There is no role here on purpose. Everyone who registers becomes a student."""
+    full_name: Name
+    email: Email
+    password: Password
+
+
 class PersonOut(Output):
     id: int
     full_name: str

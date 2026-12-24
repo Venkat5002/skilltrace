@@ -47,6 +47,21 @@ def test_login_rejects_bad_details_and_missing_token(client):
     assert client.get("/api/courses", headers={"Authorization": "Bearer rubbish"}).status_code == 401
 
 
+def test_register_always_creates_a_student(client):
+    data = {"full_name": "New Learner", "email": "Learner@Demo.com", "password": "Secret@123", "role": "admin"}
+    made = client.post("/api/auth/register", json=data)
+    assert made.status_code == 201 and made.json()["user"]["role"] == "student"
+    h = {"Authorization": f"Bearer {made.json()['token']}"}
+    assert client.get("/api/users", headers=h).status_code == 403
+    assert client.get("/api/courses", headers=h).json() == []  # nothing until the admin enrolls them
+    assert client.post("/api/auth/register", json=data).status_code == 409
+    assert client.post("/api/auth/register", json={**data, "email": "x@demo.com", "password": "short"}).status_code == 422
+
+    py, admin = course_id(client, "PY101"), login(client, "admin")
+    client.post(f"/api/courses/{py}/students", headers=admin, json={"student_ids": [made.json()["user"]["id"]]})
+    assert [c["code"] for c in client.get("/api/courses", headers=h).json()] == ["PY101"]
+
+
 def test_password_hash_is_never_sent(client):
     assert "hash" not in client.get("/api/users", headers=login(client, "admin")).text
 

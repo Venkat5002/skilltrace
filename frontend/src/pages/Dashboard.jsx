@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useData } from '../api'
 import { useAuth } from '../auth'
-import { Button, ButtonLink, Empty, Figures, Loaded, Outcome, Section, Table, TopicBars, plural, showDate, showPercent } from '../ui'
+import { Badge, Board, BoardFigures, Button, Empty, Loaded, Outcome, Section, SkillBoard, Table, plural, showDate, showPercent, weakSummary } from '../ui'
 import { StartTest } from './Tests'
 
 export function Recommendations({ items }) {
@@ -38,13 +38,18 @@ function StudentDashboard() {
   const { summary, to_take: toTake, topics, recommendations, results } = data
   return (
     <>
-      <h1 className="mb-6 text-3xl font-bold">Hello, {user.full_name.split(' ')[0]}</h1>
-      <Figures items={[
-        ['Average score', showPercent(summary.average)], ['Tests with results', summary.tests],
-        ['Pass rate', showPercent(summary.pass_rate)], ['Tests to take', toTake.length],
-      ]} />
+      <Board>
+        <h1 className="text-lg font-semibold text-white/80">Hello, {user.full_name.split(' ')[0]}</h1>
+        <p className="mt-1 mb-6 max-w-2xl font-display text-3xl leading-tight font-bold text-balance sm:text-4xl">{weakSummary(topics)}</p>
+        {topics.length > 0 && <SkillBoard topics={topics} showCourse />}
+        <BoardFigures items={[
+          ['Average score', showPercent(summary.average)], ['Pass rate', showPercent(summary.pass_rate)],
+          ['Tests with results', summary.tests], ['Tests to take', toTake.length],
+        ]} />
+      </Board>
+      <div className="grid gap-x-8 lg:grid-cols-[2fr_3fr]">
       <Section title="Tests to take">
-        {toTake.length === 0 ? <Empty>You have no open tests.</Empty> : (
+        {toTake.length === 0 ? <Empty>You have no open tests. They appear here when an instructor publishes one in your courses.</Empty> : (
           <ul className="divide-y divide-line rounded-lg border border-line bg-white">
             {toTake.map((t) => (
               <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
@@ -61,9 +66,7 @@ function StudentDashboard() {
           <Empty>{topics.length ? 'Every topic is at 50% or above. Well done.' : 'Recommendations appear after your first results.'}</Empty>
         )}
       </Section>
-      <Section title="Score by topic" note="Across all your released tests. The dotted line marks 50%.">
-        <TopicBars topics={topics} showCourse />
-      </Section>
+      </div>
       <Section title="Results">
         {results.length === 0 ? <Empty>No results have been released yet.</Empty> : (
           <Table head={['Test', 'Course', 'Score', 'Outcome', 'Submitted']}>
@@ -91,26 +94,32 @@ function StaffDashboard() {
   const { data, error } = useData(`/dashboard/staff${course ? `?course_id=${course}` : ''}`)
   if (!data) return <Loaded data={null} error={error} />
   const { summary, people } = data
+  const weakest = data.topics.toSorted((a, b) => a.percent - b.percent)[0]
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Hello, {user.full_name.split(' ')[0]}</h1>
-        <select className="input w-auto!" aria-label="Filter by course" value={course} onChange={(e) => setCourse(e.target.value)}>
+      <Board>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-lg font-semibold text-white/80">Hello, {user.full_name.split(' ')[0]}</h1>
+        <select className="input w-auto! max-w-full text-ink" aria-label="Filter by course" value={course} onChange={(e) => setCourse(e.target.value)}>
           <option value="">{people ? 'All courses' : 'All my courses'}</option>
           {courses?.map((c) => <option key={c.id} value={c.id}>{c.code} {c.title}</option>)}
         </select>
       </div>
+      <p className="mt-4 mb-6 max-w-2xl font-display text-3xl leading-tight font-bold text-balance sm:text-4xl">
+        {weakest ? `${weakest.topic} is the weakest topic, at ${weakest.percent}%.` : 'Topic scores appear here after the first test.'}
+      </p>
+      {data.topics.length > 0 && <SkillBoard topics={data.topics} showCourse />}
       {people && (
-        <p className="mb-4 text-muted">
+        <p className="mt-6 text-white/75">
           Active accounts: {plural(people.student, 'student')}, {plural(people.instructor, 'instructor')}, {plural(people.admin, 'admin')}.
         </p>
       )}
-      <Figures items={[
+      <BoardFigures items={[
         ['Average score', showPercent(summary.average)], ['Pass rate', showPercent(summary.pass_rate)],
         ['Tests submitted', summary.tests], ['Students', summary.students], ['Courses', summary.courses],
         ['Questions to review', summary.to_review],
       ]} />
-      <Section title="Class score by topic" note="The dotted line marks 50%."><TopicBars topics={data.topics} showCourse /></Section>
+      </Board>
       <Section title="Tests">
         {data.tests.length === 0 ? <Empty>No test has been submitted yet.</Empty> : (
           <Table head={['Test', 'Course', 'Submitted', 'Average', 'Pass rate', 'Results']}>
@@ -131,13 +140,17 @@ function StaffDashboard() {
               <tr key={`${s.id}-${s.course_code}`}>
                 <td className="font-semibold">{s.name}</td><td>{s.course_code}</td><td>{s.tests}</td>
                 <td className="whitespace-nowrap">{showPercent(s.average)}</td>
-                <td>{s.weak_topics.join(', ') || (s.tests ? 'None' : '')}</td>
+                <td>
+                  <span className="flex flex-wrap gap-1.5">
+                    {s.weak_topics.map((t) => <Badge key={t} look="bad">{t}</Badge>)}
+                    {s.tests > 0 && s.weak_topics.length === 0 && 'None'}
+                  </span>
+                </td>
               </tr>
             ))}
           </Table>
         )}
       </Section>
-      {!people && summary.courses > 0 && <div className="mt-8"><ButtonLink look="plain" to="/courses">Go to my courses</ButtonLink></div>}
     </>
   )
 }

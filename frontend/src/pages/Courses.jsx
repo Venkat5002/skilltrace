@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 import { api, useData, useDebounced } from '../api'
 import { useAuth } from '../auth'
-import { Button, Field, Form, Loaded, Modal, plural } from '../ui'
+import { Button, Field, Form, Loaded, Modal, courseColor, plural } from '../ui'
 
 export function CourseForm({ course, onSaved, onClose }) {
   const { data: instructors, error } = useData('/users?role=instructor&active=true')
@@ -68,19 +68,22 @@ export default function Courses() {
         placeholder="Search by title or code" value={search} onChange={(e) => setSearch(e.target.value)} />
 
       <Loaded data={data} error={error} empty={empty}>
-        <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-white">
+        <ul className="grid gap-5 md:grid-cols-2">
           {data?.map((c) => (
             <li key={c.id}>
-              <Link to={`/courses/${c.id}`} className="grid gap-x-6 gap-y-1 px-4 py-4 hover:bg-chalk sm:grid-cols-[5rem_1fr_auto] sm:px-5">
-                <span className="font-semibold text-muted">{c.code}</span>
-                <span>
-                  <span className="block font-bold">{c.title}</span>
-                  <span className="block text-sm text-muted">{c.description}</span>
-                </span>
-                <span className="text-sm text-muted sm:text-right">
-                  <span className="block">{c.instructor?.full_name ?? 'No instructor'}</span>
-                  {plural(c.material_count, 'material')}
-                  {user.role !== 'student' && `, ${plural(c.student_count, 'student')}`}
+              <Link to={`/courses/${c.id}`} className="flex h-full overflow-hidden rounded-r-xl rounded-l-sm border border-line bg-white hover:border-board">
+                <span className="w-5 shrink-0" style={{ background: courseColor(c.id) }} aria-hidden="true" />
+                <span className="flex min-w-0 flex-1 flex-col p-5">
+                  <span className="text-sm font-semibold text-muted">{c.code}</span>
+                  <span className="mt-0.5 font-display text-2xl leading-tight font-bold">{c.title}</span>
+                  <span className="mt-2 mb-5 text-muted">{c.description}</span>
+                  <span className="mt-auto flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-line pt-3 text-sm">
+                    <span className="font-semibold">{c.instructor?.full_name ?? 'No instructor'}</span>
+                    <span className="text-muted">
+                      {plural(c.material_count, 'material')}
+                      {user.role !== 'student' && `, ${plural(c.student_count, 'student')}`}
+                    </span>
+                  </span>
                 </span>
               </Link>
             </li>

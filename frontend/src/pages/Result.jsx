@@ -1,9 +1,10 @@
 // A finished test. Students see this only after the instructor releases the results.
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Check, X } from 'lucide-react'
 import { useData } from '../api'
 import { useAuth } from '../auth'
-import { ButtonLink, Empty, Figures, Loaded, Outcome, Section, TopicBars, showDate } from '../ui'
+import { Board, BoardFigures, Button, ButtonLink, Empty, Loaded, Outcome, Section, SkillBoard, plural, showDate } from '../ui'
 import { Recommendations } from './Dashboard'
 
 function Answer({ question, number }) {
@@ -36,6 +37,7 @@ export default function Result() {
   const { user } = useAuth()
   const { data, error } = useData(`/attempts/${id}/result`)
   const isStudent = user.role === 'student'
+  const [onlyMistakes, setOnlyMistakes] = useState(false)
 
   if (error?.includes('not released')) {
     return (
@@ -48,26 +50,40 @@ export default function Result() {
   }
   if (!data) return <Loaded data={null} error={error} />
 
+  const mistakes = data.total - data.correct
   const back = isStudent ? `/courses/${data.course_id}?tab=Tests` : `/assessments/${data.assessment_id}`
   return (
     <>
       <Link to={back} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
         <ArrowLeft size={16} /> Back
       </Link>
-      <h1 className="text-3xl font-bold text-balance">{data.title}</h1>
-      <p className="mt-1 mb-6 text-muted">{!isStudent && `${data.student}, `}submitted {showDate(data.submitted_at)}</p>
-      <Figures items={[
-        ['Score', `${data.percent}%`], ['Correct answers', `${data.correct} of ${data.total}`],
-        ['Needed to pass', `${data.passing_percent}%`], ['Outcome', <Outcome key="o" passed={data.passed} />],
-      ]} />
-      <Section title="Score by topic" note="The dotted line marks 50%."><TopicBars topics={data.topics} /></Section>
+      <Board>
+        <div className="grid gap-8 lg:grid-cols-[17rem_1fr]">
+          <div>
+            <h1 className="text-2xl font-bold text-balance">{data.title}</h1>
+            <p className="mt-1 text-sm text-white/75">{!isStudent && `${data.student}, `}submitted {showDate(data.submitted_at)}</p>
+            <p className="mt-6 flex items-center gap-4">
+              <span className="font-display text-6xl leading-none font-bold">{data.percent}%</span>
+              <Outcome passed={data.passed} />
+            </p>
+            <BoardFigures items={[['Correct answers', `${data.correct} of ${data.total}`], ['Needed to pass', `${data.passing_percent}%`]]} />
+          </div>
+          <SkillBoard topics={data.topics} />
+        </div>
+      </Board>
       <Section title="What to study next">
         {data.recommendations.length > 0 ? <Recommendations items={data.recommendations} />
           : <Empty>Every topic is at 50% or above in this test.</Empty>}
       </Section>
       <Section title="Answers">
+        {mistakes > 0 && (
+          <Button look="plain" className="mb-3" aria-pressed={onlyMistakes} onClick={() => setOnlyMistakes(!onlyMistakes)}>
+            {onlyMistakes ? 'Show all answers' : `Show only ${plural(mistakes, 'mistake')}`}
+          </Button>
+        )}
         <ol className="divide-y divide-line rounded-lg border border-line bg-white">
-          {data.questions.map((q, i) => <Answer key={q.id} question={q} number={i + 1} />)}
+          {data.questions.map((q, i) => (!onlyMistakes || q.selected_index !== q.correct_index)
+            && <Answer key={q.id} question={q} number={i + 1} />)}
         </ol>
       </Section>
     </>

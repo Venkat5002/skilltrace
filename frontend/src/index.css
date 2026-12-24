@@ -1,8 +1,10 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/figtree';
+@import '@fontsource-variable/gabarito';
 
 @theme {
   --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Gabarito Variable', 'Figtree Variable', sans-serif;
   --color-board: #173a34;
   --color-board-light: #24524a;
   --color-chalk: #f4f7f4;
@@ -10,11 +12,17 @@
   --color-ink: #1b2623;
   --color-muted: #56645f;
   --color-marker: #f4b73b;
+  --color-mint: #a5e3c8; /* strong topics on the board */
+  --color-coral: #ff9d88; /* weak topics on the board */
 }
 
 @layer base {
   body {
     @apply bg-chalk text-ink antialiased;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display);
   }
   button:not(:disabled) {
     cursor: pointer;

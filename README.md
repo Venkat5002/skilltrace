@@ -146,7 +146,8 @@ frontend/src/
 
 ## Assumptions
 
-- There is no public sign-up. The admin creates accounts, because roles must be controlled.
+- Anyone can register, but only as a student with no courses. The admin enrolls them, and creates instructor and
+  admin accounts, because those roles must be controlled.
 - Each course has one instructor. The admin decides who teaches and who is enrolled.
 - Accounts are deactivated, not deleted, so past results are kept.
 - Every question carries one mark. Unanswered questions count as wrong, and there is no negative marking.

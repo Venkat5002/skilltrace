@@ -67,21 +67,40 @@ function Paper({ paper }) {
   const timeUp = secondsLeft === 0
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <h1 className="text-3xl font-bold text-balance">{paper.title}</h1>
       <p className="mt-2 text-muted">{paper.instructions} You need {paper.passing_percent}% to pass.</p>
 
-      <div className="sticky top-0 z-10 -mx-4 mt-5 flex items-center justify-between gap-4 border-b border-line bg-chalk px-4 py-3">
-        <span className="text-sm">{answered} of {total} answered</span>
-        <span role="timer" className={`flex items-center gap-2 text-xl font-bold tabular-nums ${secondsLeft <= 60 ? 'text-red-700' : ''}`}>
-          <Clock size={18} aria-hidden="true" /> {clock(secondsLeft)}
-        </span>
-      </div>
-      <div className="my-3"><ErrorNote>{submitError || saveError}</ErrorNote></div>
+      <div className="mt-6 lg:grid lg:grid-cols-[1fr_16rem] lg:gap-8">
+      {/* A bar that stays at the top on a phone, and a side panel on a laptop. */}
+      <aside className="sticky top-0 z-10 -mx-4 bg-board px-4 py-3 text-white lg:top-8 lg:col-start-2 lg:row-start-1 lg:mx-0 lg:self-start lg:rounded-xl lg:p-5">
+        <div className="flex items-center justify-between gap-4 lg:block">
+          <span role="timer" className={`flex items-center gap-2 font-display text-2xl font-bold tabular-nums lg:text-4xl ${secondsLeft <= 60 ? 'text-coral' : ''}`}>
+            <Clock size={22} aria-hidden="true" /> {clock(secondsLeft)}
+          </span>
+          <span className="text-sm text-white/80 lg:mt-4 lg:block">{answered} of {total} answered</span>
+        </div>
+        <div className="mt-2 h-1.5 rounded-full bg-white/15" aria-hidden="true">
+          <div className="h-full rounded-full bg-marker" style={{ width: `${(100 * answered) / total}%` }} />
+        </div>
+        <ol className="mt-5 hidden grid-cols-5 gap-2 lg:grid">
+          {paper.questions.map((q, i) => (
+            <li key={q.id}>
+              <button type="button" onClick={() => document.getElementById(`q${q.id}`).scrollIntoView({ block: 'center' })}
+                aria-label={`Go to question ${i + 1}, ${q.id in answers ? 'answered' : 'not answered'}`}
+                className={`h-9 w-full rounded-md text-sm font-bold ${q.id in answers ? 'bg-mint text-ink' : 'border border-white/40 hover:bg-board-light'}`}>
+                {i + 1}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </aside>
+      <div className="mt-5 min-w-0 lg:col-start-1 lg:row-start-1 lg:mt-0">
+      <div className="mb-3 empty:hidden"><ErrorNote>{submitError || saveError}</ErrorNote></div>
 
       <ol className="space-y-5">
         {paper.questions.map((q, i) => (
-          <li key={q.id}>
+          <li key={q.id} id={`q${q.id}`}>
             <fieldset disabled={timeUp} className="rounded-lg border border-line bg-white p-4 sm:p-5">
               <legend className="sr-only">Question {i + 1}</legend>
               <p className="mb-3 font-semibold break-words whitespace-pre-wrap">{i + 1}. {q.text}</p>
@@ -89,6 +108,7 @@ function Paper({ paper }) {
                 {q.options.map((option, n) => (
                   <label key={n} className={`flex cursor-pointer items-start gap-3 rounded-md border px-3 py-2.5 ${answers[q.id] === n ? 'border-board bg-board/5' : 'border-line hover:bg-chalk'}`}>
                     <input type="radio" name={`q${q.id}`} checked={answers[q.id] === n} onChange={() => choose(q.id, n)} className="mt-1 size-4 shrink-0 accent-board" />
+                    <span className="font-bold text-muted" aria-hidden="true">{String.fromCharCode(65 + n)}</span>
                     <span className="min-w-0 break-words">{option}</span>
                   </label>
                 ))}
@@ -101,6 +121,8 @@ function Paper({ paper }) {
         onClick={() => (timeUp ? submit().catch((e) => setSubmitError(e.message)) : setConfirming(true))}>
         Submit test
       </Button>
+      </div>
+      </div>
       {confirming && !timeUp && (
         <Confirm title="Submit test?" action="Submit test" onClose={() => setConfirming(false)} onConfirm={submit}
           message={answered < total

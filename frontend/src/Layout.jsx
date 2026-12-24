@@ -4,7 +4,7 @@ import { useAuth } from './auth'
 
 export function Logo() {
   return (
-    <span className="flex items-center gap-2 text-lg font-bold">
+    <span className="flex items-center gap-2 font-display text-xl font-bold">
       <svg viewBox="0 0 24 24" className="size-6" fill="none" aria-hidden="true">
         <path d="M3 17l6-7 5 4 7-10" stroke="var(--color-marker)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
@@ -53,7 +53,7 @@ export default function Layout() {
           </button>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl min-w-0 flex-1 px-4 py-6 md:px-8 md:py-10">
+      <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 py-6 md:px-8 md:py-10">
         <Outlet />
       </main>
     </div>
