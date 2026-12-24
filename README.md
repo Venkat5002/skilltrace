@@ -8,7 +8,7 @@ take the tests and get study recommendations based on their scores.
 - **Demo video:** _add your video link_
 - **Submitted by:** Venigalla Venkata Rupin, _add roll number_
 
-The free backend sleeps when idle, so the **first request can take about a minute**. After that it is quick.
+The free server and database sleep when idle, so the first request can take a few seconds.
 
 ## Demo accounts
 
@@ -30,7 +30,7 @@ Other students: divya, farhan, meera, nikhil and sana (@demo.com). Second instru
 | Backend | Python, FastAPI, SQLAlchemy |
 | Database | PostgreSQL (Neon). SQLite for local development |
 | AI | Google Gemini API, called only from the backend |
-| Hosting | Vercel (frontend), Render (backend) |
+| Hosting | Vercel (website and API, one project) |
 
 ## Run it on your computer
 
@@ -101,7 +101,7 @@ database. One test needs PostgreSQL row locks and is skipped on SQLite. To inclu
 ## How it works
 
 ```
-React (Vercel)  --HTTPS + login token-->  FastAPI (Render)  -->  PostgreSQL (Neon)
+React (Vercel)  --HTTPS + login token-->  FastAPI (Vercel)  -->  PostgreSQL (Neon)
                                                  |
                                                  +--> Gemini API (key stays on the server)
 ```

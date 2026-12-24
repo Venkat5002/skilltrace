@@ -16,7 +16,7 @@ import TakeTest from './pages/TakeTest'
 
 function App() {
   const { user, checking } = useAuth()
-  if (checking) return <p className="p-8 text-muted">Loading… the server can take a minute to wake up.</p>
+  if (checking) return <p className="p-8 text-muted">Loading…</p>
   if (!user) return <Login />
   return (
     <Routes>

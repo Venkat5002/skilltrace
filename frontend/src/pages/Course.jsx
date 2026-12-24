@@ -43,7 +43,7 @@ function MaterialForm({ base, topics, onSaved, onClose }) {
           <Field label="Notes"><textarea className="input" name="content_text" rows={8} required maxLength={200000} /></Field>
         )}
         {kind === 'file' && (
-          <Field label="File" hint="PDF, TXT or MD, up to 5 MB.">
+          <Field label="File" hint="PDF, TXT or MD, up to 4 MB.">
             <input className="input" name="file" type="file" accept=".pdf,.txt,.md" required />
           </Field>
         )}

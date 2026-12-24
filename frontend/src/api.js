@@ -1,7 +1,9 @@
 // Every call to the backend goes through this file.
 import { useCallback, useEffect, useState } from 'react'
 
-const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '') + '/api'
+// On the live site the API shares the website's address. On a laptop it runs on port 8000.
+const DEFAULT_URL = import.meta.env.DEV ? 'http://localhost:8000' : ''
+const BASE = (import.meta.env.VITE_API_URL || DEFAULT_URL).replace(/\/$/, '') + '/api'
 const TOKEN_KEY = 'skilltrace_token'
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY)

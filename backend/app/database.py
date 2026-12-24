@@ -10,7 +10,8 @@ engine = create_engine(
     settings.database_url,
     # Neon closes idle connections, so test each one before using it.
     pool_pre_ping=True,
-    connect_args={"check_same_thread": False} if is_sqlite else {},
+    # Neon's shared connections do not support prepared statements, so turn them off.
+    connect_args={"check_same_thread": False} if is_sqlite else {"prepare_threshold": None},
 )
 
 if is_sqlite:

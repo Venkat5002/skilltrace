@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     token_hours: int = 12
     # Comma-separated list of frontend addresses allowed to call this API.
     frontend_origins: str = "http://localhost:5173"
-    max_upload_mb: int = 5
+    max_upload_mb: int = 4  # Vercel refuses requests above 4.5 MB
 
     # AI question generation. Without a key the rest of the app still works.
     gemini_api_key: str = ""
@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def use_psycopg_driver(cls, value: str) -> str:
-        # Neon and Render give "postgres://..." or "postgresql://..."; SQLAlchemy
+        # Neon gives "postgres://..." or "postgresql://..."; SQLAlchemy
         # needs to be told to use the psycopg 3 driver.
         for prefix in ("postgres://", "postgresql://"):
             if value.startswith(prefix):

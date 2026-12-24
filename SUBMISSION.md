@@ -46,13 +46,13 @@ the services, testing, the changes you made to the code, and how you reviewed it
 
 ## Known limitations
 
-- The free backend sleeps when idle, so the first request can take about a minute.
+- The free database and server sleep when idle, so the first request can take a few seconds.
 - AI generation uses Gemini's free quota. If the limit is reached, the app says so and asks the user to wait. Each
   instructor can generate up to 100 AI questions a day.
 - AI questions can contain factual mistakes. This is why instructor approval is required.
 - Scanned PDFs contain images, not text, so the AI cannot read them. Only the first 20,000 characters of a material
   are sent to the AI.
-- Uploads are limited to PDF, TXT and MD files of up to 5 MB.
+- Uploads are limited to PDF, TXT and MD files of up to 4 MB.
 - There is no password reset by email. The admin sets a new password.
 - There is no limit on repeated login attempts.
 - Recommendations follow fixed rules based on topic scores. They are not written by AI.
