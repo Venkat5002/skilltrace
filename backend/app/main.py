@@ -1,18 +1,25 @@
 """Starts the API. Run with: uvicorn app.main:app --reload"""
+import os
+import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 from . import models  # noqa: F401  (registers the tables)
 from .config import settings
-from .database import Base, engine
+from .database import Base, engine, get_db
 from .routers import assessments, attempts, auth, courses, dashboard, materials, questions, reports, users
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    Base.metadata.create_all(engine)  # creates any table that does not exist yet
+    # Creates any missing table. On Vercel the build has already done this, and
+    # skipping it here lets the server wake up faster.
+    if not os.environ.get("VERCEL"):
+        Base.metadata.create_all(engine)
     yield
 
 
@@ -31,5 +38,12 @@ for module in (auth, users, courses, materials, questions, assessments, attempts
 
 
 @app.get("/api/health")
-def health():
-    return {"status": "ok"}
+def health(db: Session = Depends(get_db)):
+    """The login page calls this, so the server and database are awake before anyone logs in."""
+    started = time.perf_counter()
+    db.execute(text("SELECT 1"))
+    return {
+        "status": "ok",
+        "region": os.environ.get("VERCEL_REGION", "local"),
+        "database_ms": round((time.perf_counter() - started) * 1000),
+    }

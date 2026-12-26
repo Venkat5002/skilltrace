@@ -7,8 +7,16 @@ const BASE = (import.meta.env.VITE_API_URL || DEFAULT_URL).replace(/\/$/, '') + 
 const TOKEN_KEY = 'skilltrace_token'
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY)
-export const setToken = (token) =>
-  token ? localStorage.setItem(TOKEN_KEY, token) : localStorage.removeItem(TOKEN_KEY)
+export function setToken(token) {
+  recent.clear() // never show one person's data to the next
+  if (token) localStorage.setItem(TOKEN_KEY, token)
+  else localStorage.removeItem(TOKEN_KEY)
+}
+
+// The last reply for each address. A page opened before shows this at once, while
+// fresh data loads behind it. Test attempts are never kept, because their timer must be exact.
+const recent = new Map()
+const canKeep = (path) => !path.startsWith('/attempts')
 
 function readError(body, status) {
   if (typeof body?.detail === 'string') return body.detail
@@ -50,6 +58,7 @@ async function request(path, { method = 'GET', body } = {}) {
 
 export async function api(path, options) {
   const res = await request(path, options)
+  if (options?.method && options.method !== 'GET') recent.clear() // something changed
   return res.status === 204 ? null : res.json()
 }
 
@@ -65,14 +74,20 @@ export async function downloadFile(path, fileName) {
 
 // Loads data for a page: const { data, error, reload } = useData('/courses')
 export function useData(path) {
-  const [state, setState] = useState({ data: null, error: null })
+  const [state, setState] = useState({ data: recent.get(path) ?? null, error: null })
   const [version, setVersion] = useState(0)
 
   useEffect(() => {
     if (!path) return
     let current = true // ignore a slow, old reply that arrives after a newer one
+    if (recent.has(path)) setState({ data: recent.get(path), error: null })
+    const sentToken = getToken()
     api(path)
-      .then((data) => current && setState({ data, error: null }))
+      .then((data) => {
+        if (!current) return
+        if (canKeep(path) && sentToken === getToken()) recent.set(path, data)
+        setState({ data, error: null })
+      })
       .catch((error) => current && setState({ data: null, error: error.message }))
     return () => {
       current = false

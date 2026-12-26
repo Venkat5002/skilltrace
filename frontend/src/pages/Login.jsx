@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { api } from '../api'
 import { useAuth } from '../auth'
 import { Logo } from '../Layout'
 import { Button, Field, Form, SkillBoard } from '../ui'
@@ -74,6 +75,11 @@ function RegisterForm() {
 
 export default function Login() {
   const [registering, setRegistering] = useState(false)
+
+  // Wake the server and database while the person is still typing.
+  useEffect(() => {
+    api('/health').catch(() => {})
+  }, [])
 
   return (
     <div className="grid min-h-dvh md:grid-cols-2">
