@@ -14,9 +14,11 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const onLoggedOut = () => setUser(null)
     window.addEventListener('logged-out', onLoggedOut)
-    if (getToken()) {
+    const sentToken = getToken()
+    if (sentToken) {
       api('/auth/me')
-        .then(setUser)
+        // Ignore the reply if the person logged out while it was on its way.
+        .then((me) => sentToken === getToken() && setUser(me))
         .catch(() => {})
         .finally(() => setChecking(false))
     }
