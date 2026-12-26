@@ -156,7 +156,7 @@ def test_ai_question_needs_approval_before_publishing(client, monkeypatch):
     h, cid = login(client, "instructor"), course_id(client, "PY101")
     base = f"/api/courses/{cid}"
     topic = client.get(base + "/topics", headers=h).json()[1]["id"]
-    note = next(m for m in client.get(base + "/materials", headers=h).json() if m["topic"]["id"] == topic)
+    note = next(m for m in client.get(base + "/materials", headers=h).json() if m["title"] == "For loops and while loops")
     made = client.post(base + "/questions/generate", headers=h,
                        json={"topic_id": topic, "difficulty": "easy", "count": 2, "material_id": note["id"]})
     assert made.status_code == 201, made.text
@@ -217,11 +217,11 @@ def test_statistics_come_from_the_database(client):
     data = client.get("/api/dashboard/student", headers=login(client, "student")).json()
     scores = {t["topic"]: (t["correct"], t["total"], t["weak"]) for t in data["topics"]}
     assert scores["Loops"] == (3, 4, False) and scores["Functions"] == (1, 4, True)
-    # Fundamentals 8/12 and SQL 8/12
-    assert data["summary"] == {"tests": 2, "average": 66.7, "pass_rate": 100.0}
+    # Fundamentals 8/12, SQL 8/12 and Data Structures 9/12
+    assert data["summary"] == {"tests": 3, "average": 69.4, "pass_rate": 100.0}
     assert {r["topic"] for r in data["recommendations"]} == {"Functions", "Normalization"}
     assert all(r["materials"] for r in data["recommendations"])
-    assert len(data["to_take"]) == 2
+    assert len(data["to_take"]) == 4
 
 
 def test_average_is_not_built_from_rounded_scores():
@@ -233,18 +233,18 @@ def test_exactly_50_percent_is_not_weak(client):
     data = client.get("/api/dashboard/staff", headers=login(client, "instructor")).json()
     farhan = next(s for s in data["students"] if s["name"] == "Farhan Ali")
     assert farhan["weak_topics"] == ["Loops", "Functions"]  # Variables is 2/4
-    assert {s["course_code"] for s in data["students"]} == {"PY101", "DB201"}
-    assert data["summary"]["to_review"] == 3 and data["summary"]["tests"] == 7
+    assert {s["course_code"] for s in data["students"]} == {"PY101", "DB201", "DS102"}
+    assert data["summary"]["to_review"] == 4 and data["summary"]["tests"] == 22
 
 
 def test_report_filters_and_csv(client):
     h = login(client, "instructor")
     report = client.get("/api/reports/results?passed=false", headers=h).json()
-    assert [r["student"] for r in report["rows"]] == ["Farhan Ali"]
+    assert report["rows"] and all(r["percent"] < 50 for r in report["rows"])
     assert client.get("/api/reports/results?search=meera", headers=h).json()["summary"]["tests"] == 2
     ml = course_id(client, "ML301")
     assert client.get(f"/api/reports/results?course_id={ml}", headers=h).json()["rows"] == []  # not their course
     text = client.get("/api/reports/results.csv?passed=false", headers=h).text
-    assert "Farhan Ali" in text and text.count("\n") == 2
+    assert "Farhan Ali" in text and text.count("\n") == len(report["rows"]) + 1
     assert client.get("/api/reports/results", headers=login(client, "student")).status_code == 403
-    assert client.get("/api/reports/results", headers=login(client, "admin")).json()["summary"]["tests"] == 12
+    assert client.get("/api/reports/results", headers=login(client, "admin")).json()["summary"]["tests"] == 41

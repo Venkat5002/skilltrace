@@ -20,7 +20,8 @@ The password for every account is `Demo@1234`. All people and results are fictio
 | Instructor | instructor@demo.com | Dashboard, then Python Programming > Questions |
 | Student | student@demo.com | Recommendations, and two tests ready to take |
 
-Other students: divya, farhan, meera, nikhil and sana (@demo.com). Second instructor: leela@demo.com.
+There are 6 courses, 15 students and about 40 finished tests. Each instructor sees only the courses they teach,
+and each student sees only the courses they are enrolled in. The second instructor is leela@demo.com.
 
 ## Technology
 
@@ -114,7 +115,7 @@ backend/app/
   grading.py       saving answers, marking, closing expired tests
   analytics.py     every statistic and recommendation
   routers/         API routes
-  seed.py          demo data
+  seed.py          adds the demo data in seed_data.py and seed_questions.py
 frontend/src/
   api.js           every call to the backend
   pages/           one file per screen

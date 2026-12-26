@@ -270,7 +270,7 @@ export function SkillBoard({ topics, showCourse, decorative }) {
         </div>
       )}
       {!decorative && (
-        <ul className={`space-y-3 ${tall ? 'md:hidden' : ''}`}>
+        <ul className={tall ? 'space-y-3 md:hidden' : 'grid gap-x-12 gap-y-3 md:grid-cols-2'}>
           {topics.map((t) => (
             <li key={t.topic_id}>
               <p className="flex justify-between gap-3 text-sm">

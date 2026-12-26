@@ -64,6 +64,11 @@ export default function Courses() {
         <h1 className="text-3xl font-bold">{user.role === 'admin' ? 'Courses' : 'My courses'}</h1>
         {user.role === 'admin' && <Button onClick={() => setAdding(true)}><Plus size={16} /> Add course</Button>}
       </div>
+      <p className="-mt-4 mb-5 text-muted">{{
+        admin: 'Every course on the platform.',
+        instructor: 'The courses you teach. The admin assigns them.',
+        student: 'The courses you are enrolled in. The admin adds you to more.',
+      }[user.role]}</p>
       <input className="input mb-5 sm:max-w-xs" type="search" aria-label="Search courses"
         placeholder="Search by title or code" value={search} onChange={(e) => setSearch(e.target.value)} />
 

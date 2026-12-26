@@ -1,5 +1,7 @@
+import { useEffect } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { BookOpen, FileBarChart, LayoutDashboard, LogOut, Users } from 'lucide-react'
+import { api } from './api'
 import { useAuth } from './auth'
 
 export function Logo() {
@@ -21,6 +23,16 @@ const linkStyle = ({ isActive }) =>
 export default function Layout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+
+  // Free hosting sleeps when idle. A small request every 4 minutes keeps it awake while
+  // somebody has the site open in front of them.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!document.hidden) api('/health').catch(() => {})
+    }, 4 * 60 * 1000)
+    return () => clearInterval(timer)
+  }, [])
+
   return (
     <div className="min-h-dvh md:flex">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-board px-4 py-3 text-white md:sticky md:top-0 md:h-dvh md:w-56 md:flex-col md:items-stretch md:py-6">

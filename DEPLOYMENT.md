@@ -13,7 +13,7 @@ start with `/api` go to FastAPI, and everything else goes to React.
    | `SECRET_KEY` | A random key of at least 32 characters |
    | `GEMINI_API_KEY` | A free key from https://aistudio.google.com/apikey |
 
-3. **Deploy.** The build adds demo data if the database is empty. Later pushes to `main` deploy automatically.
+3. **Deploy.** The build adds any demo data that is missing. Later pushes to `main` deploy automatically.
 4. **Check:** `https://YOUR-APP.vercel.app/api/health` should show `{"status":"ok"}`.
 
 Never put these values in GitHub. If you change one, redeploy for it to take effect.

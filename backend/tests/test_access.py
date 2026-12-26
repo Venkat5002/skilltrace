@@ -69,7 +69,7 @@ def test_password_hash_is_never_sent(client):
 def test_student_sees_only_enrolled_courses(client):
     arjun = login(client, "student")
     codes = {c["code"] for c in client.get("/api/courses", headers=arjun).json()}
-    assert codes == {"PY101", "DB201"}
+    assert codes == {"PY101", "DB201", "DS102", "WD202"}
     ml = course_id(client, "ML301")
     for path in ("", "/materials", "/topics"):
         assert client.get(f"/api/courses/{ml}{path}", headers=arjun).status_code == 404
@@ -80,6 +80,16 @@ def test_student_cannot_reach_material_through_another_course(client):
     secret = client.get(f"/api/courses/{ml}/materials", headers=login(client, "leela")).json()[0]["id"]
     res = client.get(f"/api/courses/{py}/materials/{secret}", headers=login(client, "student"))
     assert res.status_code == 404
+
+
+def test_adding_demo_data_again_changes_nothing(client):
+    py, admin, arjun = course_id(client, "PY101"), login(client, "admin"), login(client, "student")
+    me = client.get("/api/auth/me", headers=arjun).json()["id"]
+    client.delete(f"/api/courses/{py}/students/{me}", headers=admin)
+    before = [client.get(p, headers=admin).json() for p in ("/api/users", "/api/courses", "/api/reports/results")]
+    seed()
+    after = [client.get(p, headers=admin).json() for p in ("/api/users", "/api/courses", "/api/reports/results")]
+    assert after == before  # the removed enrolment was not put back either
 
 
 def test_removing_a_student_removes_access(client):
