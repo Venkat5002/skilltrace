@@ -43,10 +43,30 @@ export function Empty({ children }) {
   return <p className="rounded-lg border border-dashed border-line px-4 py-10 text-center text-muted">{children}</p>
 }
 
+// Grey shapes where the content will appear. If it takes long, it says why.
+export function Loading() {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 2500)
+    return () => clearTimeout(timer)
+  }, [])
+  return (
+    <div role="status">
+      <span className="sr-only">Loading</span>
+      <p className="mb-3 text-muted">{slow && 'Waking up the server. This happens only when nobody has used the site for a while.'}</p>
+      <div className="animate-pulse space-y-3 motion-reduce:animate-none" aria-hidden="true">
+        <div className="h-28 rounded-lg bg-black/7" />
+        <div className="h-14 rounded-lg bg-black/7" />
+        <div className="h-14 rounded-lg bg-black/7" />
+      </div>
+    </div>
+  )
+}
+
 // Shows an error, a loading line, an empty message, or the content.
 export function Loaded({ data, error, empty, children }) {
   if (error) return <ErrorNote>{error}</ErrorNote>
-  if (!data) return <p className="py-6 text-muted">Loading…</p>
+  if (!data) return <Loading />
   if (Array.isArray(data) && data.length === 0) return <Empty>{empty}</Empty>
   return children
 }

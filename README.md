@@ -44,7 +44,7 @@ Windows (PowerShell):
 ```powershell
 cd backend
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m pip install -r requirements-dev.txt
 copy .env.example .env
 .venv\Scripts\python -c "import secrets; print(secrets.token_hex(32))"
 ```
@@ -54,7 +54,7 @@ macOS or Linux:
 ```bash
 cd backend
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements-dev.txt
 cp .env.example .env
 .venv/bin/python -c "import secrets; print(secrets.token_hex(32))"
 ```

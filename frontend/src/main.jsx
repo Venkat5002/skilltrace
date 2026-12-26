@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import './index.css'
 import { AuthProvider, useAuth } from './auth'
 import Layout from './Layout'
+import { Loading } from './ui'
 import Assessment from './pages/Assessment'
 import Course from './pages/Course'
 import Courses from './pages/Courses'
@@ -16,7 +17,7 @@ import TakeTest from './pages/TakeTest'
 
 function App() {
   const { user, checking } = useAuth()
-  if (checking) return <p className="p-8 text-muted">Loading…</p>
+  if (checking) return <main className="mx-auto max-w-4xl p-6 md:p-10"><Loading /></main>
   if (!user) return <Login />
   return (
     <Routes>

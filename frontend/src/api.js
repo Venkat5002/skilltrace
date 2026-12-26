@@ -8,15 +8,51 @@ const TOKEN_KEY = 'skilltrace_token'
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY)
 export function setToken(token) {
-  recent.clear() // never show one person's data to the next
+  clearRecent() // never show one person's data to the next
   if (token) localStorage.setItem(TOKEN_KEY, token)
   else localStorage.removeItem(TOKEN_KEY)
 }
 
 // The last reply for each address. A page opened before shows this at once, while
-// fresh data loads behind it. Test attempts are never kept, because their timer must be exact.
-const recent = new Map()
+// fresh data loads behind it. It is also saved in the browser, so opening the site again
+// is instant even if the server is asleep. Logging out deletes it.
+// Test attempts are never kept, because their timer must be exact.
+const RECENT_KEY = 'skilltrace_recent'
+const recent = new Map(readSaved())
 const canKeep = (path) => !path.startsWith('/attempts')
+
+function readSaved() {
+  try {
+    return JSON.parse(localStorage.getItem(RECENT_KEY)) ?? []
+  } catch {
+    return []
+  }
+}
+function keep(path, data) {
+  if (!canKeep(path)) return
+  recent.delete(path) // so the newest is always last
+  recent.set(path, data)
+  if (recent.size > 40) recent.delete(recent.keys().next().value)
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify([...recent]))
+  } catch {
+    // The browser's storage is full. The copy in memory still works.
+  }
+}
+function clearRecent() {
+  recent.clear()
+  localStorage.removeItem(RECENT_KEY)
+}
+export const getRecent = (path) => recent.get(path) ?? null
+
+// Loads a page's data early, for example when the mouse moves over its link.
+export function prefetch(...paths) {
+  const sentToken = getToken()
+  for (const path of paths) {
+    if (recent.has(path)) continue
+    api(path).then((data) => sentToken === getToken() && keep(path, data)).catch(() => {})
+  }
+}
 
 function readError(body, status) {
   if (typeof body?.detail === 'string') return body.detail
@@ -58,7 +94,7 @@ async function request(path, { method = 'GET', body } = {}) {
 
 export async function api(path, options) {
   const res = await request(path, options)
-  if (options?.method && options.method !== 'GET') recent.clear() // something changed
+  if (options?.method && options.method !== 'GET') clearRecent() // something changed
   return res.status === 204 ? null : res.json()
 }
 
@@ -85,7 +121,7 @@ export function useData(path) {
     api(path)
       .then((data) => {
         if (!current) return
-        if (canKeep(path) && sentToken === getToken()) recent.set(path, data)
+        if (sentToken === getToken()) keep(path, data)
         setState({ data, error: null })
       })
       .catch((error) => current && setState({ data: null, error: error.message }))

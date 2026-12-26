@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Plus } from 'lucide-react'
-import { api, useData, useDebounced } from '../api'
+import { api, prefetch, useData, useDebounced } from '../api'
 import { useAuth } from '../auth'
 import { Button, Field, Form, Loaded, Modal, courseColor, plural } from '../ui'
 
@@ -45,6 +45,8 @@ export function CourseForm({ course, onSaved, onClose }) {
   )
 }
 
+const loadCourse = (id) => prefetch(...['', '/topics', '/materials?search=', '/assessments'].map((end) => `/courses/${id}${end}`))
+
 export default function Courses() {
   const { user } = useAuth()
   const [search, setSearch] = useState('')
@@ -76,7 +78,7 @@ export default function Courses() {
         <ul className="grid gap-5 md:grid-cols-2">
           {data?.map((c) => (
             <li key={c.id}>
-              <Link to={`/courses/${c.id}`} className="flex h-full overflow-hidden rounded-r-xl rounded-l-sm border border-line bg-white hover:border-board">
+              <Link to={`/courses/${c.id}`} onPointerEnter={() => loadCourse(c.id)} onFocus={() => loadCourse(c.id)} className="flex h-full overflow-hidden rounded-r-xl rounded-l-sm border border-line bg-white hover:border-board">
                 <span className="w-5 shrink-0" style={{ background: courseColor(c.id) }} aria-hidden="true" />
                 <span className="flex min-w-0 flex-1 flex-col p-5">
                   <span className="text-sm font-semibold text-muted">{c.code}</span>
