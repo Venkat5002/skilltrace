@@ -5,7 +5,7 @@ Instructors manage courses, generate questions with AI, run timed tests and see 
 take the tests and get study recommendations based on their scores.
 
 - **Live app:** https://skilltrace-pi.vercel.app
-- **Demo video:** https://youtu.be/y1yDECaFp00
+- **Demo video:** https://youtu.be/ovYyA8Rzfhk ([full-quality copy on Google Drive](https://drive.google.com/file/d/1o6-nlhiyIH8_ilHpXLdnwHx4mi6GlANS/view?usp=sharing))
 - **Submitted by:** Venigalla Venkata Rupin, 2311CS010689
 
 The free server and database sleep when idle, so the first request can take a few seconds.
@@ -18,7 +18,7 @@ The password for every account is `Demo@1234`. All people and results are fictio
 |---|---|---|
 | Admin | admin@demo.com | People, all courses, reports |
 | Instructor | instructor@demo.com | Dashboard, then Python Programming > Questions |
-| Student | student@demo.com | Recommendations, and two tests ready to take |
+| Student | student@demo.com | Recommendations, then Learn, Tests and Results |
 
 There are 6 courses, 15 students and about 40 finished tests. Each instructor sees only the courses they teach,
 and each student sees only the courses they are enrolled in. The second instructor is leela@demo.com.
