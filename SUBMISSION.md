@@ -8,11 +8,11 @@
 |---|---|---|
 | User authentication and role-based access | Done | Login page (log in and register); three demo accounts |
 | Admin manages students, instructors and courses | Done | Admin > People, Courses |
-| Course and learning material management | Done | Course > Materials |
+| Course and learning material management | Done | Course > Materials; Student > Learn |
 | AI questions by topic, difficulty or material | Done | Instructor > Course > Questions > Generate with AI |
 | Review, editing and approval of AI questions | Done | Instructor > Course > Questions |
 | MCQ tests with configurable duration and passing marks | Done | Instructor > Course > Tests |
-| Automatic grading and results | Done | Submit a test as a student |
+| Automatic grading and results | Done | Student > Tests, then Results |
 | Student and instructor dashboards | Done | Dashboard |
 | Topic-wise performance analysis | Done | Dashboard, test results, Reports |
 | Personalized recommendations | Done | Student > Dashboard > What to study next |

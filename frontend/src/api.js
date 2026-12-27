@@ -19,6 +19,7 @@ export function setToken(token) {
 // Test attempts are never kept, because their timer must be exact.
 const RECENT_KEY = 'skilltrace_recent'
 const recent = new Map(readSaved())
+const loading = new Map() // requests that have not been answered yet
 const canKeep = (path) => !path.startsWith('/attempts')
 
 function readSaved() {
@@ -41,16 +42,37 @@ function keep(path, data) {
 }
 function clearRecent() {
   recent.clear()
+  loading.clear() // replies already on their way are now out of date
   localStorage.removeItem(RECENT_KEY)
 }
 export const getRecent = (path) => recent.get(path) ?? null
 
+// Two parts of a page that need the same data share one request, because a browser
+// runs only a few at a time and the rest have to wait.
+function load(path) {
+  if (loading.has(path)) return loading.get(path)
+  const isLatest = () => loading.get(path) === reply
+  const reply = api(path)
+    .then((data) => {
+      if (isLatest()) keep(path, data)
+      return data
+    })
+    .finally(() => isLatest() && loading.delete(path))
+  loading.set(path, reply)
+  return reply
+}
+
+// What each role's main pages need. Layout loads these early, so every tab opens at once.
+export const MAIN_PAGES = {
+  student: ['/auth/me', '/dashboard/student', '/courses?search=', '/my/materials', '/my/tests'],
+  instructor: ['/auth/me', '/courses?search=', '/courses', '/dashboard/staff', '/reports/results?search='],
+  admin: ['/auth/me', '/courses?search=', '/courses', '/dashboard/staff', '/reports/results?search=', '/users?search='],
+}
+
 // Loads a page's data early, for example when the mouse moves over its link.
 export function prefetch(...paths) {
-  const sentToken = getToken()
   for (const path of paths) {
-    if (recent.has(path)) continue
-    api(path).then((data) => sentToken === getToken() && keep(path, data)).catch(() => {})
+    if (!recent.has(path)) load(path).catch(() => {})
   }
 }
 
@@ -94,7 +116,9 @@ async function request(path, { method = 'GET', body } = {}) {
 
 export async function api(path, options) {
   const res = await request(path, options)
-  if (options?.method && options.method !== 'GET') clearRecent() // something changed
+  // Something changed, so saved pages may be out of date. Choosing an answer in a test
+  // changes no other page, so those are kept.
+  if (options?.method && options.method !== 'GET' && !path.endsWith('/answers')) clearRecent()
   return res.status === 204 ? null : res.json()
 }
 
@@ -117,13 +141,8 @@ export function useData(path) {
     if (!path) return
     let current = true // ignore a slow, old reply that arrives after a newer one
     if (recent.has(path)) setState({ data: recent.get(path), error: null })
-    const sentToken = getToken()
-    api(path)
-      .then((data) => {
-        if (!current) return
-        if (sentToken === getToken()) keep(path, data)
-        setState({ data, error: null })
-      })
+    load(path)
+      .then((data) => current && setState({ data, error: null }))
       .catch((error) => current && setState({ data: null, error: error.message }))
     return () => {
       current = false

@@ -118,7 +118,7 @@ backend/app/
   seed.py          adds the demo data in seed_data.py and seed_questions.py
 frontend/src/
   api.js           every call to the backend
-  pages/           one file per screen
+  pages/           one file per screen (students also have Learn, MyTests and MyResults)
 ```
 
 ### Database

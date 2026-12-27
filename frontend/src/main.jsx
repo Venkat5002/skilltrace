@@ -9,7 +9,10 @@ import Assessment from './pages/Assessment'
 import Course from './pages/Course'
 import Courses from './pages/Courses'
 import Dashboard from './pages/Dashboard'
+import Learn from './pages/Learn'
 import Login from './pages/Login'
+import MyResults from './pages/MyResults'
+import MyTests from './pages/MyTests'
 import People from './pages/People'
 import Reports from './pages/Reports'
 import Result from './pages/Result'
@@ -27,6 +30,9 @@ function App() {
         <Route path="/courses/:id" element={<Course />} />
         <Route path="/attempts/:id/result" element={<Result />} />
         {/* Hiding these pages is only for tidiness. The API checks the role too. */}
+        {user.role === 'student' && <Route path="/learn" element={<Learn />} />}
+        {user.role === 'student' && <Route path="/tests" element={<MyTests />} />}
+        {user.role === 'student' && <Route path="/results" element={<MyResults />} />}
         {user.role === 'student' && <Route path="/attempts/:id" element={<TakeTest />} />}
         {user.role !== 'student' && <Route path="/assessments/:id" element={<Assessment />} />}
         {user.role !== 'student' && <Route path="/reports" element={<Reports />} />}

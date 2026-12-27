@@ -47,29 +47,25 @@ student_only = require_role(Role.student)
 
 # ---------------------------------------------------------------- list, create, edit
 
-@router.get("/courses/{course_id}/assessments")
-def list_assessments(
-    course: Course = Depends(get_course), user: User = Depends(current_user), db: Session = Depends(get_db)
-):
-    close_expired(db)
-    question_count = (
-        select(func.count()).where(AssessmentQuestion.assessment_id == Assessment.id).scalar_subquery()
+question_count = (
+    select(func.count()).where(AssessmentQuestion.assessment_id == Assessment.id).scalar_subquery()
+)
+
+
+def student_tests(db: Session, student: User, *filters) -> list[dict]:
+    """Published tests in this student's courses, with how far they are in each one."""
+    mine = {t.assessment_id: t for t in db.scalars(select(Attempt).where(Attempt.student_id == student.id))}
+    rows = db.execute(
+        select(Assessment, Course, question_count).join(Course, Course.id == Assessment.course_id)
+        .where(Course.id.in_(visible_courses(student).with_only_columns(Course.id)),
+               Assessment.status == AssessmentStatus.published, *filters)
+        .order_by(Assessment.id.desc())
     )
-    query = select(Assessment, question_count).where(Assessment.course_id == course.id).order_by(Assessment.id.desc())
-
-    if user.role != Role.student:
-        attempt_count = select(func.count()).where(Attempt.assessment_id == Assessment.id).scalar_subquery()
-        return [
-            {**AssessmentOut.model_validate(a).model_dump(), "question_count": q, "attempt_count": n}
-            for a, q, n in db.execute(query.add_columns(attempt_count))
-        ]
-
-    mine = {t.assessment_id: t for t in db.scalars(select(Attempt).where(Attempt.student_id == user.id))}
     items = []
-    for assessment, questions in db.execute(query.where(Assessment.status == AssessmentStatus.published)):
+    for assessment, course, questions in rows:
         attempt = mine.get(assessment.id)
         item = {
-            **AssessmentOut.model_validate(assessment).model_dump(),
+            **AssessmentOut.model_validate(assessment).model_dump(), "course_code": course.code,
             "question_count": questions, "attempt_id": attempt.id if attempt else None,
         }
         if attempt is None:
@@ -84,6 +80,23 @@ def list_assessments(
             item["passed"] = attempt.passed
         items.append(item)
     return items
+
+
+@router.get("/courses/{course_id}/assessments")
+def list_assessments(
+    course: Course = Depends(get_course), user: User = Depends(current_user), db: Session = Depends(get_db)
+):
+    close_expired(db)
+    query = select(Assessment, question_count).where(Assessment.course_id == course.id).order_by(Assessment.id.desc())
+
+    if user.role != Role.student:
+        attempt_count = select(func.count()).where(Attempt.assessment_id == Assessment.id).scalar_subquery()
+        return [
+            {**AssessmentOut.model_validate(a).model_dump(), "question_count": q, "attempt_count": n}
+            for a, q, n in db.execute(query.add_columns(attempt_count))
+        ]
+
+    return student_tests(db, user, Course.id == course.id)
 
 
 def set_questions(db: Session, assessment: Assessment, question_ids: list[int]) -> None:

@@ -30,6 +30,22 @@ export function Recommendations({ items }) {
   )
 }
 
+export function ResultsTable({ rows }) {
+  return (
+    <Table head={['Test', 'Course', 'Score', 'Outcome', 'Submitted']}>
+      {rows.map((r) => (
+        <tr key={r.attempt_id}>
+          <td><Link className="font-semibold underline underline-offset-4" to={`/attempts/${r.attempt_id}/result`}>{r.assessment}</Link></td>
+          <td>{r.course_code}</td>
+          <td className="whitespace-nowrap">{r.percent}% ({r.correct} of {r.total})</td>
+          <td><Outcome passed={r.passed} /></td>
+          <td className="whitespace-nowrap">{showDate(r.submitted_at)}</td>
+        </tr>
+      ))}
+    </Table>
+  )
+}
+
 function StudentDashboard() {
   const { user } = useAuth()
   const { data, error } = useData('/dashboard/student')
@@ -67,19 +83,12 @@ function StudentDashboard() {
         )}
       </Section>
       </div>
-      <Section title="Results">
+      <Section title="Latest results">
         {results.length === 0 ? <Empty>No results have been released yet.</Empty> : (
-          <Table head={['Test', 'Course', 'Score', 'Outcome', 'Submitted']}>
-            {results.map((r) => (
-              <tr key={r.attempt_id}>
-                <td><Link className="font-semibold underline underline-offset-4" to={`/attempts/${r.attempt_id}/result`}>{r.assessment}</Link></td>
-                <td>{r.course_code}</td>
-                <td className="whitespace-nowrap">{r.percent}% ({r.correct} of {r.total})</td>
-                <td><Outcome passed={r.passed} /></td>
-                <td className="whitespace-nowrap">{showDate(r.submitted_at)}</td>
-              </tr>
-            ))}
-          </Table>
+          <>
+            <ResultsTable rows={results.slice(0, 3)} />
+            <Link to="/results" className="mt-3 inline-block font-semibold underline underline-offset-4">See all results</Link>
+          </>
         )}
       </Section>
       {starting && <StartTest test={starting} onClose={() => setStarting(null)} />}

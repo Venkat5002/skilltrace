@@ -96,7 +96,7 @@ export function StartTest({ test, onClose }) {
   )
 }
 
-function StudentAction({ test, onStart }) {
+export function StudentAction({ test, onStart }) {
   switch (test.state) {
     case 'open': return <Button onClick={() => onStart(test)}>Start test</Button>
     case 'in_progress': return <ButtonLink to={`/attempts/${test.attempt_id}`}>Continue</ButtonLink>

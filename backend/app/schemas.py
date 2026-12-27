@@ -111,6 +111,16 @@ class MaterialOut(Output):
     created_at: datetime
 
 
+class CourseLabel(Output):
+    id: int
+    code: str
+    title: str
+
+
+class MyMaterialOut(MaterialOut):
+    course: CourseLabel
+
+
 class MaterialDetail(MaterialOut):
     content_text: str
 

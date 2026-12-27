@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { BookOpen, FileBarChart, LayoutDashboard, LogOut, Users } from 'lucide-react'
-import { api } from './api'
+import { NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
+import { BookOpen, ChartLine, ClipboardList, FileBarChart, LayoutDashboard, Library, LogOut, Users } from 'lucide-react'
+import { MAIN_PAGES, api, prefetch } from './api'
 import { useAuth } from './auth'
 
 export function Logo() {
@@ -15,14 +15,33 @@ export function Logo() {
   )
 }
 
+const STUDENT_LINKS = [
+  ['/learn', 'Learn', Library],
+  ['/tests', 'Tests', ClipboardList],
+  ['/results', 'Results', ChartLine],
+]
+
 const linkStyle = ({ isActive }) =>
-  `flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-semibold ${
+  `flex items-center gap-2.5 rounded-md px-2 py-2 text-sm sm:px-3 font-semibold ${
     isActive ? 'bg-board-light text-white' : 'text-white/75 hover:text-white'
   }`
 
 export default function Layout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const arrivedBy = useNavigationType()
+
+  // A new page starts at the top. The back button keeps the browser's own position.
+  useEffect(() => {
+    if (arrivedBy !== 'POP') window.scrollTo(0, 0)
+  }, [pathname, arrivedBy])
+
+  // Load the other tabs quietly. Pages that are already loaded are skipped.
+  useEffect(() => {
+    const timer = setTimeout(() => prefetch(...MAIN_PAGES[user.role]), 300)
+    return () => clearTimeout(timer)
+  }, [pathname, user.role])
 
   // Free hosting sleeps when idle. A small request every 4 minutes keeps it awake while
   // somebody has the site open in front of them.
@@ -37,13 +56,18 @@ export default function Layout() {
     <div className="min-h-dvh md:flex">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-board px-4 py-3 text-white md:sticky md:top-0 md:h-dvh md:w-56 md:flex-col md:items-stretch md:py-6">
         <Logo />
-        <nav className="order-last flex w-full gap-1 md:order-none md:mt-6 md:flex-col">
+        <nav className="order-last flex w-full gap-0.5 overflow-x-auto sm:gap-1 md:order-none md:overflow-visible md:mt-6 md:flex-col">
           <NavLink to="/" end className={linkStyle}>
             <LayoutDashboard size={18} className="max-sm:hidden" /> Dashboard
           </NavLink>
           <NavLink to="/courses" className={linkStyle}>
             <BookOpen size={18} className="max-sm:hidden" /> Courses
           </NavLink>
+          {user.role === 'student' && STUDENT_LINKS.map(([to, label, Icon]) => (
+            <NavLink key={to} to={to} className={linkStyle}>
+              <Icon size={18} className="max-sm:hidden" /> {label}
+            </NavLink>
+          ))}
           {user.role !== 'student' && (
             <NavLink to="/reports" className={linkStyle}>
               <FileBarChart size={18} className="max-sm:hidden" /> Reports

@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from . import models  # noqa: F401  (registers the tables)
 from .config import settings
 from .database import Base, engine, get_db
-from .routers import assessments, attempts, auth, courses, dashboard, materials, questions, reports, users
+from .routers import assessments, attempts, auth, courses, dashboard, materials, questions, reports, student, users
 
 
 @asynccontextmanager
@@ -33,7 +33,7 @@ app.add_middleware(
     expose_headers=["Content-Disposition"],
 )
 
-for module in (auth, users, courses, materials, questions, assessments, attempts, dashboard, reports):
+for module in (auth, users, courses, materials, questions, assessments, attempts, dashboard, student, reports):
     app.include_router(module.router, prefix="/api")
 
 

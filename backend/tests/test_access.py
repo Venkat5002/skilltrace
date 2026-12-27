@@ -82,6 +82,25 @@ def test_student_cannot_reach_material_through_another_course(client):
     assert res.status_code == 404
 
 
+def test_student_pages_cover_only_enrolled_courses(client):
+    arjun, admin = login(client, "student"), login(client, "admin")
+    mine = {"PY101", "DB201", "DS102", "WD202"}
+    materials = client.get("/api/my/materials", headers=arjun).json()
+    tests = client.get("/api/my/tests", headers=arjun).json()
+    assert {m["course"]["code"] for m in materials} == mine
+    assert {t["course_code"] for t in tests} <= mine and tests
+    assert all("percent" in t if t["state"] == "released" else "percent" not in t for t in tests)
+    for path in ("materials", "tests"):
+        assert client.get(f"/api/my/{path}", headers=admin).status_code == 403
+
+    # Removing him from a course removes it from both pages at once.
+    py = course_id(client, "PY101")
+    me = client.get("/api/auth/me", headers=arjun).json()["id"]
+    client.delete(f"/api/courses/{py}/students/{me}", headers=admin)
+    assert "PY101" not in {m["course"]["code"] for m in client.get("/api/my/materials", headers=arjun).json()}
+    assert "PY101" not in {t["course_code"] for t in client.get("/api/my/tests", headers=arjun).json()}
+
+
 def test_adding_demo_data_again_changes_nothing(client):
     py, admin, arjun = course_id(client, "PY101"), login(client, "admin"), login(client, "student")
     me = client.get("/api/auth/me", headers=arjun).json()["id"]

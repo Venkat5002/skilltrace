@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { api, getRecent, getToken, prefetch, setToken } from './api'
+import { api, getRecent, getToken, setToken } from './api'
 
 const AuthContext = createContext(null)
 export const useAuth = () => useContext(AuthContext)
@@ -24,17 +24,6 @@ export function AuthProvider({ children }) {
     }
     return () => window.removeEventListener('logged-out', onLoggedOut)
   }, [])
-
-  // Load the other main pages quietly, so opening them is instant.
-  useEffect(() => {
-    if (!user) return
-    const timer = setTimeout(() => {
-      prefetch('/auth/me', '/courses?search=')
-      if (user.role !== 'student') prefetch('/reports/results?search=')
-      if (user.role === 'admin') prefetch('/users?search=')
-    }, 600)
-    return () => clearTimeout(timer)
-  }, [user])
 
   // Both replies contain a token and the user, so they are handled the same way.
   async function enter(path, body) {

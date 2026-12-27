@@ -44,14 +44,14 @@ export default function Result() {
       <div className="max-w-lg">
         <h1 className="text-3xl font-bold">Test submitted</h1>
         <p className="mt-3 mb-6 text-muted">Your answers are saved. You will see your score and the correct answers here once your instructor releases the results.</p>
-        <ButtonLink to="/">Go to dashboard</ButtonLink>
+        <ButtonLink to="/tests">Go to my tests</ButtonLink>
       </div>
     )
   }
   if (!data) return <Loaded data={null} error={error} />
 
   const mistakes = data.total - data.correct
-  const back = isStudent ? `/courses/${data.course_id}?tab=Tests` : `/assessments/${data.assessment_id}`
+  const back = isStudent ? '/results' : `/assessments/${data.assessment_id}`
   return (
     <>
       <Link to={back} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">

@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Download, ExternalLink, FileText, Plus } from 'lucide-react'
-import { api, downloadFile, useData, useDebounced } from '../api'
+import { ArrowLeft, Plus } from 'lucide-react'
+import { api, useData, useDebounced } from '../api'
 import { useAuth } from '../auth'
 import { Button, Confirm, ErrorNote, Field, Form, Loaded, Modal, courseColor } from '../ui'
+import MaterialList from '../MaterialList'
 import { CourseForm } from './Courses'
 import Questions from './Questions'
 import Tests from './Tests'
@@ -58,38 +59,17 @@ function MaterialForm({ base, topics, onSaved, onClose }) {
   )
 }
 
-function Reader({ base, id, title, onClose }) {
-  const { data, error } = useData(`${base}/materials/${id}`)
-  return (
-    <Modal title={title} onClose={onClose} wide>
-      <Loaded data={data} error={error}>
-        <div className="leading-relaxed break-words whitespace-pre-wrap">{data?.content_text}</div>
-      </Loaded>
-    </Modal>
-  )
-}
-
-function Materials({ base, canEdit, topics }) {
+function Materials({ base, courseId, canEdit, topics }) {
   const [urlParams] = useSearchParams()
   const [search, setSearch] = useState('')
   // A recommendation links here with its topic already chosen.
   const [topic, setTopic] = useState(urlParams.get('topic') ?? '')
-  const [dialog, setDialog] = useState(null) // { type: 'add' | 'read' | 'delete', item }
-  const [actionError, setActionError] = useState(null)
+  const [dialog, setDialog] = useState(null) // { type: 'add' | 'delete', item }
 
   const params = new URLSearchParams({ search: useDebounced(search) })
   if (topic) params.set('topic_id', topic)
   const { data, error, reload } = useData(`${base}/materials?${params}`)
   const close = () => setDialog(null)
-
-  async function download(item) {
-    setActionError(null)
-    try {
-      await downloadFile(`${base}/materials/${item.id}/download`, item.file_name)
-    } catch (e) {
-      setActionError(e.message)
-    }
-  }
 
   return (
     <section>
@@ -104,38 +84,10 @@ function Materials({ base, canEdit, topics }) {
           <Button className="sm:ml-auto" onClick={() => setDialog({ type: 'add' })}><Plus size={16} /> Add material</Button>
         )}
       </div>
-      <ErrorNote>{actionError}</ErrorNote>
       <Loaded data={data} error={error} empty={search || topic ? 'Nothing matches these filters.' : 'No materials here yet.'}>
-        <ul className="divide-y divide-line rounded-lg border border-line bg-white">
-          {data?.map((m) => (
-            <li key={m.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
-              <div className="min-w-0 flex-1 basis-56">
-                <p className="font-semibold break-words">{m.title}</p>
-                <p className="text-sm break-words text-muted">
-                  {[m.topic?.name, m.file_name, m.description].filter(Boolean).join(' · ')}
-                </p>
-              </div>
-              <div className="flex gap-2">
-                {m.kind === 'text' && (
-                  <Button look="plain" onClick={() => setDialog({ type: 'read', item: m })}><FileText size={16} /> Read</Button>
-                )}
-                {m.kind === 'file' && (
-                  <Button look="plain" onClick={() => download(m)}><Download size={16} /> Download</Button>
-                )}
-                {m.kind === 'link' && (
-                  <a href={m.url} target="_blank" rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-md border border-line px-3.5 py-2 text-sm font-semibold hover:bg-chalk">
-                    <ExternalLink size={16} /> Open
-                  </a>
-                )}
-                {canEdit && <Button look="danger" onClick={() => setDialog({ type: 'delete', item: m })}>Delete</Button>}
-              </div>
-            </li>
-          ))}
-        </ul>
+        <MaterialList items={data ?? []} courseId={courseId} onDelete={canEdit && ((item) => setDialog({ type: 'delete', item }))} />
       </Loaded>
       {dialog?.type === 'add' && <MaterialForm base={base} topics={topics} onSaved={reload} onClose={close} />}
-      {dialog?.type === 'read' && <Reader base={base} id={dialog.item.id} title={dialog.item.title} onClose={close} />}
       {dialog?.type === 'delete' && (
         <Confirm title="Delete material?" message={`"${dialog.item.title}" will be removed for every student. This cannot be undone.`}
           action="Delete material" onClose={close}
@@ -315,7 +267,7 @@ export default function Course() {
               </button>
             ))}
           </div>
-          {tab === 'Materials' && <Materials base={base} canEdit={canEdit} topics={topics} />}
+          {tab === 'Materials' && <Materials base={base} courseId={id} canEdit={canEdit} topics={topics} />}
           {tab === 'Questions' && <Questions base={base} topics={topics} />}
           {tab === 'Tests' && <Tests courseId={course.id} topics={topics} />}
           {tab === 'Topics' && <Topics base={base} canEdit={canEdit} topics={topics} reload={reloadTopics} />}
