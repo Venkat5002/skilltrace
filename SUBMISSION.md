@@ -33,16 +33,20 @@
 
 ## AI usage declaration
 
-> **Edit this section before submitting so that it is accurate for you.** Describe what you changed, tested and learned.
-
 **Inside the app:** the Google Gemini API writes draft multiple-choice questions. The backend checks each one for
 valid structure, and the instructor must approve it before students can see it.
 
 **During development:** Claude, an AI assistant by Anthropic, was used extensively. It generated most of the
 application code, the automated tests, the demo data and the first drafts of this documentation.
 
-**My own work:** _describe honestly what you did yourself, for example choosing the stack, setting up and deploying
-the services, testing, the changes you made to the code, and how you reviewed it._
+**My own work:** I chose the technologies from the options in the assignment, with guidance from Claude. I set up my
+Neon, Gemini and Vercel accounts, added the secret keys and deployed the app.
+
+I tested the live app as admin, instructor and student. I found that pages loaded slowly, there was too little demo
+data, and the student had too few tabs, and I asked for these to be improved. I also asked for the registration page
+and a better design.
+
+I recorded the demo video and explained the main code files in it.
 
 ## Known limitations
 

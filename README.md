@@ -5,7 +5,7 @@ Instructors manage courses, generate questions with AI, run timed tests and see 
 take the tests and get study recommendations based on their scores.
 
 - **Live app:** https://skilltrace-pi.vercel.app
-- **Demo video:** _add your video link_
+- **Demo video:** https://youtu.be/y1yDECaFp00
 - **Submitted by:** Venigalla Venkata Rupin, 2311CS010689
 
 The free server and database sleep when idle, so the first request can take a few seconds.
